@@ -1,0 +1,153 @@
+index.html
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Kasa Açma Simülatörü</title>
+<style>
+body{
+    background:#0f1923;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+    margin:0;
+}
+h1{
+    background:#111;
+    padding:20px;
+    margin:0;
+    font-size:32px;
+}
+#money{
+    font-size:22px;
+    margin:15px;
+    color:gold;
+}
+button{
+    padding:12px 25px;
+    font-size:18px;
+    background:#1f8ef1;
+    border:none;
+    color:white;
+    cursor:pointer;
+    border-radius:6px;
+}
+button:hover{
+    background:#0d6efd;
+}
+#case{
+    margin:40px auto;
+    width:80%;
+    height:120px;
+    overflow:hidden;
+    border:3px solid #1f8ef1;
+    position:relative;
+    background:#111;
+}
+#roller{
+    display:flex;
+    position:absolute;
+    left:0;
+}
+.item{
+    min-width:150px;
+    padding:40px 0;
+    margin:5px;
+    background:#222;
+    border-radius:5px;
+}
+.result{
+    margin-top:30px;
+    font-size:26px;
+}
+.common{color:white;}
+.rare{color:#4da6ff;}
+.epic{color:#a335ee;}
+.legendary{color:gold;}
+</style>
+</head>
+<body>
+
+<h1>🎮 Kasa Açma Simülatörü</h1>
+<div id="money">💰 Para: 1000₺</div>
+<button onclick="openCase()">KASA AÇ (100₺)</button>
+
+<div id="case">
+    <div id="roller"></div>
+</div>
+
+<div class="result" id="result"></div>
+<button onclick="sellItem()">Sat</button>
+
+<script>
+let money = 1000;
+let currentItem = null;
+
+const weapons = [
+    {name:"AK-67", rarity:"common", price:150},
+    {name:"AWP", rarity:"rare", price:300},
+    {name:"DEAGLE", rarity:"epic", price:600},
+    {name:"USP", rarity:"common", price:120},
+    {name:"M3A5", rarity:"rare", price:280},
+    {name:"M7A4S", rarity:"legendary", price:1000}
+];
+
+function updateMoney(){
+    document.getElementById("money").innerText="💰 Para: "+money+"₺";
+}
+
+function openCase(){
+    if(money<100){
+        alert("Yeterli paran yok!");
+        return;
+    }
+    money-=100;
+    updateMoney();
+
+    const roller=document.getElementById("roller");
+    roller.innerHTML="";
+    roller.style.transition="none";
+    roller.style.left="0px";
+
+    let randomItems=[];
+    for(let i=0;i<40;i++){
+        let rand=weapons[Math.floor(Math.random()*weapons.length)];
+        randomItems.push(rand);
+        let div=document.createElement("div");
+        div.className="item "+rand.rarity;
+        div.innerText=rand.name;
+        roller.appendChild(div);
+    }
+
+    setTimeout(()=>{
+        roller.style.transition="left 4s cubic-bezier(.17,.67,.83,.67)";
+        let stopPosition=-(Math.floor(Math.random()*30)+5)*160;
+        roller.style.left=stopPosition+"px";
+
+        let index=Math.floor(Math.abs(stopPosition)/160);
+        currentItem=randomItems[index];
+
+        setTimeout(()=>{
+            document.getElementById("result").innerHTML=
+            "🎉 Kazandın: <span class='"+currentItem.rarity+"'>"+
+            currentItem.name+
+            "</span><br>Değer: "+currentItem.price+"₺";
+        },4000);
+
+    },100);
+}
+
+function sellItem(){
+    if(currentItem){
+        money+=currentItem.price;
+        updateMoney();
+        document.getElementById("result").innerHTML="Satıldı! +"+currentItem.price+"₺";
+        currentItem=null;
+    }else{
+        alert("Satacak eşya yok!");
+    }
+}
+</script>
+
+</body>
+</html>
